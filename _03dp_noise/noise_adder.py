@@ -436,9 +436,8 @@ class DPNoiseAdder:### No need to decode first for classification tasks, as ther
             token_embedding, epsilon_effective, is_high_risk, original_token
         )
 
-        # Fast probability calculation
-        if not self.args.ablation_5 and is_high_risk:
-            sim_scores_normalized = sim_scores_normalized[::-1]
+        if not getattr(self.args, "ablation_5", False):
+            sim_scores_normalized = self._apply_soft_score_reverse(sim_scores_normalized, is_high_risk)
 
         # Vectorized exponential mechanism calculation (GPU accelerated)
         delta_u = 1
@@ -446,6 +445,21 @@ class DPNoiseAdder:### No need to decode first for classification tasks, as ther
         probabilities = exponents / np.sum(exponents)
 
         return sim_words, probabilities
+
+    def _apply_soft_score_reverse(self, scores, is_high_risk):
+        alpha = (
+            getattr(self.args, "soft_reverse_alpha_hs", 1.0)
+            if is_high_risk
+            else getattr(self.args, "soft_reverse_alpha_ms", 0.0)
+        )
+        if not (0.0 <= alpha <= 1.0):
+            raise ValueError(f"soft_reverse_alpha must be in [0.0, 1.0], got {alpha}")
+        if alpha == 0.0:
+            return scores
+        scores_arr = np.asarray(scores, dtype=np.float64)
+        if alpha == 1.0:
+            return scores_arr[::-1]
+        return (1.0 - alpha) * scores_arr + alpha * scores_arr[::-1]
     
     def get_batch_replacements(self, tokens, is_high_risk_list, epsilon_effective):
         """
@@ -504,8 +518,8 @@ class DPNoiseAdder:### No need to decode first for classification tasks, as ther
                 embeddings_list[j], epsilon_effective, is_high_risk, token
             )
             
-            if not self.args.ablation_5 and is_high_risk:
-                sim_scores = sim_scores[::-1]
+            if not getattr(self.args, "ablation_5", False):
+                sim_scores = self._apply_soft_score_reverse(sim_scores, is_high_risk)
             
             delta_u = 1
             exponents = np.exp((epsilon_effective * sim_scores) / (2 * delta_u))

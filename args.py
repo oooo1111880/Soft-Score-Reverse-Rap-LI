@@ -77,4 +77,11 @@ def get_parser():
                        default=0.3,
                        help="Perturbation probability for non-PII nouns and verbs (0.1, 0.3, 0.5, 0.7)")
 
+    parser.add_argument("--soft_reverse_alpha_hs", type=float, default=1.0,
+                       help="Soft score-reverse weight in [0.0, 1.0] for high-risk tokens (default: 1.0 = full reversal)")
+    parser.add_argument("--soft_reverse_alpha_ms", type=float, default=0.0,
+                       help="Soft score-reverse weight in [0.0, 1.0] for medium-risk tokens (default: 0.0 = no reversal)")
+    parser.add_argument("--max_samples", type=int, default=0,
+                       help="Limit number of dataset samples for quick verification (0 = use full dataset)")
+
     return parser

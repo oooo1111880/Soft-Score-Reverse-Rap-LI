@@ -10,6 +10,8 @@ import logging
 import os
 import shutil
 
+os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
+
 # Simplified Flair detector, focusing on English NER
 
 # Configure logging level

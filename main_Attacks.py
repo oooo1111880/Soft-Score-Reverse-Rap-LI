@@ -82,6 +82,11 @@ def save_results(###Compared to non-attack situation, only need to calculate ave
     if args.ablation_4:
         ablation_list.append("ablation_4_")
 
+    alpha_hs = getattr(args, "soft_reverse_alpha_hs", 1.0)
+    alpha_ms = getattr(args, "soft_reverse_alpha_ms", 0.0)
+    if alpha_hs != 1.0 or alpha_ms != 0.0:
+        ablation_list.append(f"softrev_hs{alpha_hs}_ms{alpha_ms}_")
+
     # If all are False, no suffix, otherwise join with "_"
     if len(ablation_list) == 0:
         ablation_suffix = ""
@@ -292,6 +297,10 @@ def main():
     bert_model = BertForMaskedLM.from_pretrained("bert-base-uncased")
     bert_model.to(device)
     bert_model.eval()
+
+    if getattr(args, "max_samples", 0) and args.max_samples > 0:
+        dataset = list(dataset)[:args.max_samples]
+        print(f"Quick verification mode: limiting dataset to {len(dataset)} samples.")
 
     for example in tqdm(dataset, desc=f"Processing {args.dataset}"):
         try:

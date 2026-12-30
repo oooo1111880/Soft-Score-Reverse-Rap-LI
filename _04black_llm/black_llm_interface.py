@@ -2,7 +2,7 @@
 from openai import OpenAI
 
 class BlackLLMInterface:
-    def __init__(self, task, data, api_key, base_url="https://api.openai.com/v1"):
+    def __init__(self, task, data, api_key, base_url="http://localhost:11434/v1"):
         self.client = OpenAI(
             api_key=api_key,
             base_url=base_url

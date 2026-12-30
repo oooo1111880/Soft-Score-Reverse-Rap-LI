@@ -141,10 +141,19 @@ class DPNoiseAdder:
         )
 
         # Ablation experiment 4: Do not perturb is_high_risk tokens
-        if not self.args.ablation_5:
-            if is_high_risk:
-            # Processing method: Reverse the probability matrix, i.e., swap the first element with the last element, the second element with the second-to-last element, and so on
-                sim_scores_normalized = sim_scores_normalized[::-1]
+        if not getattr(self.args, "ablation_5", False):
+            alpha = (
+                getattr(self.args, "soft_reverse_alpha_hs", 1.0)
+                if is_high_risk
+                else getattr(self.args, "soft_reverse_alpha_ms", 0.0)
+            )
+            if not (0.0 <= alpha <= 1.0):
+                raise ValueError(f"soft_reverse_alpha must be in [0.0, 1.0], got {alpha}")
+            if alpha == 1.0:
+                sim_scores_normalized = np.asarray(sim_scores_normalized, dtype=np.float64)[::-1]
+            elif alpha > 0.0:
+                scores_arr = np.asarray(sim_scores_normalized, dtype=np.float64)
+                sim_scores_normalized = (1.0 - alpha) * scores_arr + alpha * scores_arr[::-1]
 
         # Use the exponential mechanism to calculate selection probabilities
         delta_u = 1  # Sensitivity of similarity scores
