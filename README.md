@@ -1,8 +1,7 @@
 # Rap-LI 風險感知差分隱私增強：平滑式分數反轉（Soft Score-Reverse）
 
-> **高等密碼學（Advanced Cryptography）期末專題 GitHub 儲存庫**  
+> **高等密碼學期末專題 GitHub 儲存庫**  
 > 本儲存庫修改自 [Cristliu/RapLI](https://github.com/Cristliu/RapLI)（IEEE TIFS, Feb. 2026）。  
-> - **PDF 技術報告連結：** `[提交前填入報告 PDF 或雲端連結]`  
 > - **5 分鐘成果展示影片連結：** `[提交前填入 YouTube 不公開影片連結]`
 
 ---
@@ -19,16 +18,16 @@
 
 | 檔案／目錄 | 來源歸屬 | 說明 |
 | :--- | :---: | :--- |
-| `data/`、`_01pii_detection/`（Flair 載入旗標除外）、`_02risk_assessment/`、`_04black_llm/`、`baseline/`、`Privacy_Analysis/`、`intermediate_metrics_Analysis/`、`interactive_demo/` | **原專案既有** | 保留原作者資料集、風險識別、預算映射、基準法與系統提示詞 |
-| `args.py` | **本人修改** | 新增 `--soft_reverse_alpha_hs`（預設 `1.0`）、`--soft_reverse_alpha_ms`（預設 `0.0`）與 `--max_samples` 參數 |
-| `_03dp_noise/noise_adder.py` | **本人修改** | 新增 `_apply_soft_score_reverse()` 凸組合評分函數，取代單筆與批次抽樣之二元 `sim_scores[::-1]`，並修復 `ablation_5` `AttributeError` |
-| `_03dp_noise/noise_adder_Attacks.py` | **本人修改** | 同步套用 Soft Score-Reverse 凸組合公式，並修復 `ablation_5` `AttributeError` |
-| `_01pii_detection/flair_detector.py` | **本人修改** | 加入 `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`，修復 PyTorch 2.6+ 載入 Flair 0.14.0 權重失敗之相容問題 |
-| `main_Attacks.py` | **本人修改** | 新增 `--max_samples` 子集測試控制，並於輸出檔名加入 `softrev_hs{hs}_ms{ms}_` 前綴避免不同 $\alpha$ 實驗互相覆蓋 |
-| `verify_soft_reverse_ldp.py` | **本人新增** | 30 組 Token-level $\epsilon_{(t,t')}$-LDP 理論界限與 $P_{\text{keep}}(\alpha)$ 數值驗證腳本（輸出 `soft_reverse_ldp_verification.csv`） |
-| `analyze_soft_reverse.py` | **本人新增** | 彙整 20 組 JSON 結果，計算 `BLEU` / `ROUGE-L` / `TER` / 耗時並自動產生 5 張分析圖表 |
-| `eval_ollama_soft_reverse.py` | **本人新增** | 串接本地 Ollama（`llama3.1:8b`）評估淨化文本下游準確率（支援斷點續跑、`max_tokens=320`、`timeout=60`） |
-| `results_soft_reverse/` | **本人新增** | 完整實驗數據 CSV 與 5 張高解析分析圖表（與報告及影片一致） |
+| `data/`、`_01pii_detection/`（Flair 載入旗標除外）、`_02risk_assessment/`、`_04black_llm/`、`baseline/`、`Privacy_Analysis/`、`intermediate_metrics_Analysis/`、`interactive_demo/` | **既有** | 保留資料集、風險識別、預算映射、基準法與系統提示詞 |
+| `args.py` | **修改** | 新增 `--soft_reverse_alpha_hs`（預設 `1.0`）、`--soft_reverse_alpha_ms`（預設 `0.0`）與 `--max_samples` 參數 |
+| `_03dp_noise/noise_adder.py` | **修改** | 新增 `_apply_soft_score_reverse()` 凸組合評分函數，取代單筆與批次抽樣之二元 `sim_scores[::-1]`，並修復 `ablation_5` `AttributeError` |
+| `_03dp_noise/noise_adder_Attacks.py` | **修改** | 同步套用 Soft Score-Reverse 凸組合公式，並修復 `ablation_5` `AttributeError` |
+| `_01pii_detection/flair_detector.py` | **修改** | 加入 `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`，修復 PyTorch 2.6+ 載入 Flair 0.14.0 權重失敗之相容問題 |
+| `main_Attacks.py` | **修改** | 新增 `--max_samples` 子集測試控制 |
+| `verify_soft_reverse_ldp.py` | **新增** | 30 組 Token-level $\epsilon_{(t,t')}$-LDP 理論界限與 $P_{\text{keep}}(\alpha)$ 數值驗證腳本 |
+| `analyze_soft_reverse.py` | **新增** | 彙整 20 組 JSON 結果，計算 `BLEU` / `ROUGE-L` / `TER` / 耗時並自動產生 5 張分析圖表 |
+| `eval_ollama_soft_reverse.py` | **新增** | 串接本地 Ollama（`llama3.1:8b`）評估淨化文本下游準確率 |
+| `results_soft_reverse/` | **新增** | 完整實驗數據 CSV 與 5 張分析圖表 |
 
 ---
 
@@ -47,29 +46,13 @@ $$u^*_{\alpha}(t_i, \tau_j^{(i)}) = (1 - \alpha_i)\,u(t_i, \tau_j^{(i)}) + \alph
 
 ## 4. 執行環境與安裝
 
-- **實測硬體：** Windows、NVIDIA GeForce RTX 5060 Ti（16 GB VRAM）
 - **語言與主要套件版本：** Python `3.10`、`torch==2.11.0+cu128`（`CUDA: True`）、`transformers==4.48.0`、`flair==0.14.0`、`spacy==3.7.5`（`en_core_web_lg`）、`presidio-analyzer==2.2.357`、`datasets==3.1.0`、`nltk==3.9.1`、`openai==1.60.2`、`pandas==2.2.3`、`tiktoken==0.8.0`、`sentence-transformers==3.3.1`
 - **本地 LLM：** Ollama（`http://localhost:11434/v1`），模型 `llama3.1:8b`
-
-```powershell
-# 1. 安裝 PyTorch (RTX 50 系列需 cu128)
-python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
-
-# 2. 安裝 NLP 與評估套件（避免覆蓋 torch）
-python -m pip install "transformers==4.48.0" "datasets==3.1.0" "nltk==3.9.1" "openai==1.60.2" "pandas==2.2.3" "tiktoken==0.8.0" "sentence-transformers==3.3.1"
-python -m pip install "flair==0.14.0" "presidio-analyzer==2.2.357" "spacy>=3.7,<3.8"
-python -m spacy download en_core_web_lg
-python -c "import nltk; nltk.download('stopwords')"
-
-# 3. (選用) 本地 LLM 推論用 Ollama
-ollama pull llama3.1:8b
-```
-
 ---
 
 ## 5. 執行與驗證指令
 
-### (a) LDP 理論界限數值驗證（免 GPU / 免 API）
+### (a) LDP 理論界限數值驗證
 ```powershell
 python verify_soft_reverse_ldp.py
 ```
@@ -136,4 +119,4 @@ python eval_ollama_soft_reverse.py --max_samples 50
 - **樣本數與模型限制：** 淨化與攻擊評估採固定子集 `N=200`，本地 `llama3.1:8b` 推論採 `N=50`（含 `max_tokens=320` 截斷導致之少量 `invalid` 輸出）。
 - **單輪分析：** Theorem V.2 針對單句提供保證，多輪對話需另行追蹤序列組合累積預算。
 - **金鑰與資料安全：** 本儲存庫不包含任何真實私鑰、付費 API Key 或未授權個人資料。
-- **AI 工具協助揭露：** 開發過程中曾使用 Gemini 進行提問、程式除錯、圖表生成與報告潤稿；所有實驗數據均於本機實際執行產生。
+- **AI 工具協助揭露：** 開發過程中曾使用 Gemini 進行提問、程式除錯、圖表生成與報告潤稿。
