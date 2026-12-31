@@ -2,7 +2,7 @@
 
 > **高等密碼學期末專題 GitHub 儲存庫**  
 > 本儲存庫修改自 [Cristliu/RapLI](https://github.com/Cristliu/RapLI)（IEEE TIFS, Feb. 2026）。  
-> - **5 分鐘成果展示影片連結：** `https://youtu.be/NeurhAlY3Vo`
+> - **5 分鐘成果展示影片連結：** https://youtu.be/NeurhAlY3Vo
 
 ---
 
